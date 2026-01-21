@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Emotion Skills Lab</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#111a2e;
+      --panel2:#0f1730;
+      --text:#e9eefc;
+      --muted:#a8b3d6;
+      --accent:#7c5cff;
+      --accent2:#31d0aa;
+      --warn:#ffcc66;
+      --danger:#ff5c7a;
+      --card:#141f3a;
+      --border:rgba(255,255,255,.12);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--font);
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(124,92,255,.25), transparent 55%),
+                  radial-gradient(900px 500px at 90% 10%, rgba(49,208,170,.18), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.35;
+    }
+    header{
+      padding:22px 18px 10px;
+      max-width:1100px;
+      margin:0 auto;
+    }
+    h1{margin:0 0 6px; font-size:22px; letter-spacing:.2px;}
+    .sub{color:var(--muted); font-size:14px; margin:0;}
+    .wrap{
+      max-width:1100px;
+      margin:0 auto;
+      padding:14px 18px 30px;
+      display:grid;
+      grid-template-columns: 340px 1fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){
+      .wrap{grid-template-columns: 1fr;}
+    }
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .panel .hd{
+      padding:14px 14px 10px;
+      border-bottom:1px solid var(--border);
+      background: rgba(0,0,0,.12);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .panel .hd h2{
+      margin:0;
+      font-size:14px;
+      color:var(--text);
+      letter-spacing:.4px;
+      text-transform:uppercase;
+      opacity:.95;
+    }
+    .panel .bd{padding:14px;}
+    .btn{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      transition: transform .05s ease, background .2s ease;
+      font-weight:600;
+      font-size:14px;
+    }
+    .btn:hover{background: rgba(255,255,255,.10);}
+    .btn:active{transform: translateY(1px);}
+    .btn.primary{
+      background: linear-gradient(90deg, rgba(124,92,255,.9), rgba(49,208,170,.75));
+      border-color: transparent;
+    }
+    .btn.small{padding:8px 10px; font-size:13px; border-radius:10px;}
+    .tag{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap:12px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns: repeat(2, minmax(0,1fr));}
+    }
+    @media (max-width: 520px){
+      .grid{grid-template-columns: 1fr;}
+    }
+
+    /* Flip cards */
+    .flip{
+      perspective: 1000px;
+      height: 210px;
+    }
+    .flip-inner{
+      width:100%;
+      height:100%;
+      position:relative;
+      transform-style:preserve-3d;
+      transition: transform .6s cubic-bezier(.2,.85,.2,1);
+    }
+    .flip.flipped .flip-inner{ transform: rotateY(180deg); }
+    .face{
+      position:absolute; inset:0;
+      backface-visibility:hidden;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background: rgba(20,31,58,.9);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      padding:14px;
+    }
+    .front{
+      background: linear-gradient(180deg, rgba(124,92,255,.15), rgba(20,31,58,.95));
+    }
+    .back{
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, rgba(49,208,170,.12), rgba(20,31,58,.95));
+    }
+    .emotion{
+      font-size:20px;
+      margin:0;
+    }
+    .hint{color:var(--muted); font-size:13px; margin:6px 0 10px;}
+    .mini{
+      margin-top:auto;
+      display:flex; gap:10px; flex-wrap:wrap;
+    }
+    .row{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    }
+    .k{
+      color:var(--muted);
+      font-size:12px;
+      margin:0 0 6px;
+      text-transform:uppercase;
+      letter-spacing:.4px;
+    }
+    .list{
+      margin:0; padding-left:18px; color:var(--text);
+      font-size:13px;
+    }
+    .list li{margin:4px 0;}
+    .divider{height:10px;}
+
+    /* Inputs */
+    input, select, textarea{
+      width:100%;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      font-size:14px;
+      outline:none;
+    }
+    textarea{min-height:110px; resize:vertical;}
+    .two{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width:520px){.two{grid-template-columns:1fr;}}
+
+    /* Quiz / game */
+    .q{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      border-radius:var(--radius);
+      padding:12px;
+      margin-bottom:10px;
+    }
+    .q h3{margin:0 0 6px; font-size:15px;}
+    .q p{margin:0 0 10px; color:var(--muted); font-size:13px;}
+    .choices{display:flex; flex-wrap:wrap; gap:8px;}
+    .choice{
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      cursor:pointer;
+      background: rgba(255,255,255,.04);
+      font-weight:600;
+      font-size:13px;
+    }
+    .choice.correct{border-color: rgba(49,208,170,.7); background: rgba(49,208,170,.12);}
+    .choice.wrong{border-color: rgba(255,92,122,.7); background: rgba(255,92,122,.12);}
+    .note{
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px dashed rgba(255,255,255,.18);
+      color:var(--muted);
+      background: rgba(0,0,0,.10);
+      font-size:13px;
+    }
+    .score{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+      color:var(--muted); font-size:13px;
+    }
+
+    /* Matching */
+    .match-grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .tile{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      border-radius:14px;
+      padding:10px;
+      cursor:pointer;
+      user-select:none;
+      transition: transform .05s ease;
+    }
+    .tile:active{transform: translateY(1px);}
+    .tile.sel{outline:2px solid rgba(124,92,255,.65);}
+    .tile.good{outline:2px solid rgba(49,208,170,.70); background: rgba(49,208,170,.10);}
+    .tile.bad{outline:2px solid rgba(255,92,122,.70); background: rgba(255,92,122,.10);}
+    footer{
+      max-width:1100px;
+      margin:0 auto;
+      padding:0 18px 26px;
+      color:var(--muted);
+      font-size:12px;
+    }
+    a{color:#c8d2ff}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Emotion Skills Lab</h1>
+  <p class="sub">Flip cards + practice activities to help identify feelings, body signals, and coping choices.</p>
+</header>
+
+<div class="wrap">
+  <!-- LEFT: Tools -->
+  <section class="panel">
+    <div class="hd">
+      <h2>Quick Check-In</h2>
+      <span class="tag" id="todayTag">Today</span>
+    </div>
+    <div class="bd">
+      <p class="k">1) Pick a feeling</p>
+      <select id="feelingSelect"></select>
+
+      <div class="divider"></div>
+
+      <p class="k">2) How strong is it?</p>
+      <div class="two">
+        <input id="intensity" type="range" min="1" max="10" value="5" />
+        <div class="note" id="intensityLabel">Intensity: 5 / 10</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <p class="k">3) Where do you feel it in your body?</p>
+      <input id="bodyInput" placeholder="Example: tight chest, hot face, shaky hands..." />
+
+      <div class="divider"></div>
+
+      <p class="k">4) What do you need right now?</p>
+      <input id="needInput" placeholder="Example: a break, water, space, a hug, a plan..." />
+
+      <div class="divider"></div>
+
+      <div class="row">
+        <button class="btn primary" id="saveCheckin">Save Check-In</button>
+        <button class="btn" id="viewHistory">View Saved</button>
+        <button class="btn" id="clearHistory">Clear</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div id="history" class="note" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- RIGHT: Activities -->
+  <section class="panel">
+    <div class="hd">
+      <h2>Flip Cards</h2>
+      <div class="row">
+        <button class="btn small" id="shuffleBtn">Shuffle</button>
+        <button class="btn small" id="flipAllBtn">Flip All</button>
+        <button class="btn small" id="resetBtn">Reset</button>
+      </div>
+    </div>
+    <div class="bd">
+      <div class="note" style="margin-bottom:12px;">
+        Tap a card to flip it. The back shows body clues + helpful coping ideas.
+      </div>
+      <div id="cardGrid" class="grid"></div>
+
+      <div class="divider"></div>
+
+      <div class="panel" style="border-radius:var(--radius); border:1px solid var(--border); background: rgba(255,255,255,.03);">
+        <div class="hd">
+          <h2>Scenario Practice</h2>
+          <div class="score">
+            <span id="quizScore">Score: 0</span>
+            <span>•</span>
+            <span id="quizTip">Pick the best match (not “perfect”).</span>
+          </div>
+        </div>
+        <div class="bd">
+          <div id="quiz"></div>
+          <button class="btn" id="newQuiz">New Scenarios</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="panel" style="border-radius:var(--radius); border:1px solid var(--border); background: rgba(255,255,255,.03);">
+        <div class="hd">
+          <h2>Matching Game</h2>
+          <span class="tag">Emotion ↔ Body clue</span>
+        </div>
+        <div class="bd">
+          <p class="sub" style="margin-top:0;">Tap one emotion tile and one body-clue tile to make a match.</p>
+          <div class="match-grid">
+            <div>
+              <p class="k">Emotions</p>
+              <div id="emTiles"></div>
+            </div>
+            <div>
+              <p class="k">Body Clues</p>
+              <div id="bodyTiles"></div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="row">
+            <button class="btn" id="newMatch">New Round</button>
+            <span class="note" id="matchMsg" style="flex:1;">Make 5 matches.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="panel" style="border-radius:var(--radius); border:1px solid var(--border); background: rgba(255,255,255,.03);">
+        <div class="hd">
+          <h2>Reflection</h2>
+          <span class="tag">Optional</span>
+        </div>
+        <div class="bd">
+          <p class="k">Write it out (1–3 sentences)</p>
+          <textarea id="journal" placeholder="Today I felt __ because __. My body felt __. One helpful thing I can try is __."></textarea>
+          <div class="divider"></div>
+          <div class="row">
+            <button class="btn primary" id="saveJournal">Save Note</button>
+            <button class="btn" id="loadJournal">Load Saved</button>
+            <button class="btn" id="clearJournal">Clear</button>
+          </div>
+          <div class="divider"></div>
+          <div class="note" id="journalStatus">Saved only on this device (private).</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="note">
+    This is a skills/practice tool—not a medical device. If she ever talks about self-harm or feeling unsafe, reach out to a trusted adult/professional or emergency services right away.
+  </div>
+</footer>
+
+<script>
+  // --- Data ---
+  const emotions = [
+    {
+      name: "Happy",
+      def: "Feeling good, satisfied, or cheerful.",
+      body: ["lighter body", "relaxed shoulders", "smiling"],
+      cope: ["Share it with someone", "Notice what helped", "Do a fun activity"]
+    },
+    {
+      name: "Sad",
+      def: "Feeling down, disappointed, or like you want to withdraw.",
+      body: ["heavy chest", "low energy", "teary eyes"],
+      cope: ["Name the loss/disappointment", "Gentle movement", "Talk to someone safe"]
+    },
+    {
+      name: "Angry",
+      def: "Feeling mad, wronged, or like a boundary was crossed.",
+      body: ["hot face", "tight jaw", "fast heartbeat"],
+      cope: ["Take space", "Slow breathing (4 in / 6 out)", "Use words: “I’m upset because…”"]
+    },
+    {
+      name: "Anxious",
+      def: "Feeling worried, nervous, or expecting something bad.",
+      body: ["butterflies", "shaky hands", "racing thoughts"],
+      cope: ["Grounding: 5-4-3-2-1", "Sip water", "Ask: “What’s 1 small next step?”"]
+    },
+    {
+      name: "Embarrassed",
+      def: "Feeling awkward or ashamed about something social.",
+      body: ["hot cheeks", "want to hide", "stomach drop"],
+      cope: ["Remind: “Everyone messes up”", "Small reset (deep breath)", "Kind self-talk"]
+    },
+    {
+      name: "Frustrated",
+      def: "Feeling stuck because something won’t work.",
+      body: ["tense muscles", "sighing", "restless"],
+      cope: ["Take a 2-minute break", "Ask for help", "Break task into tiny steps"]
+    },
+    {
+      name: "Lonely",
+      def: "Feeling disconnected or left out.",
+      body: ["empty feeling", "low motivation", "heavy stomach"],
+      cope: ["Send one text", "Join a shared activity", "Sit near others (even quietly)"]
+    },
+    {
+      name: "Overwhelmed",
+      def: "Too much happening at once; brain feels crowded.",
+      body: ["head pressure", "shallow breathing", "shutdown/cry"],
+      cope: ["Reduce choices", "One thing at a time", "Quiet space + timer (5 minutes)"]
+    },
+    {
+      name: "Proud",
+      def: "Feeling good about effort or accomplishment.",
+      body: ["upright posture", "warm chest", "steady breath"],
+      cope: ["Say what you did well", "Save a memory/photo", "Reward yourself kindly"]
+    },
+    {
+      name: "Confused",
+      def: "Not understanding what’s happening or what to do.",
+      body: ["blank mind", "furrowed brow", "slow response"],
+      cope: ["Ask 1 clear question", "Repeat back what you heard", "Write the steps down"]
+    },
+    {
+      name: "Guilty",
+      def: "Feeling bad for something you did or didn’t do.",
+      body: ["knot in stomach", "avoiding eye contact", "tight throat"],
+      cope: ["Make it right (if you can)", "Apologize briefly", "Learn & move forward"]
+    },
+    {
+      name: "Excited",
+      def: "High-energy happy anticipation.",
+      body: ["bouncy energy", "fast talking", "wide eyes"],
+      cope: ["Channel it into a plan", "Celebrate safely", "Share the good news"]
+    }
+  ];
+
+  const scenarios = [
+    { text: "A friend cancels plans last minute and you were really looking forward to it.", answer: "Sad", choices: ["Sad","Angry","Happy","Excited"] },
+    { text: "Someone keeps interrupting you while you talk.", answer: "Angry", choices: ["Proud","Angry","Confused","Happy"] },
+    { text: "You have 5 things due and don’t know where to start.", answer: "Overwhelmed", choices: ["Overwhelmed","Excited","Happy","Proud"] },
+    { text: "You walk into a room and can’t remember why you went there.", answer: "Confused", choices: ["Confused","Proud","Angry","Excited"] },
+    { text: "You made a mistake and wish you could undo it.", answer: "Guilty", choices: ["Happy","Guilty","Proud","Excited"] },
+    { text: "You trip in public and people notice.", answer: "Embarrassed", choices: ["Embarrassed","Happy","Angry","Proud"] },
+    { text: "You studied hard and got a good result.", answer: "Proud", choices: ["Proud","Lonely","Anxious","Angry"] },
+    { text: "You’re waiting for a call/text and your mind keeps imagining worst-case.", answer: "Anxious", choices: ["Happy","Anxious","Excited","Proud"] },
+    { text: "You’ve been trying to fix something for 20 minutes and it won’t work.", answer: "Frustrated", choices: ["Frustrated","Happy","Lonely","Proud"] },
+    { text: "You want to hang out, but nobody is available.", answer: "Lonely", choices: ["Lonely","Happy","Excited","Angry"] },
+  ];
+
+  // --- Helpers ---
+  const $ = (id) => document.getElementById(id);
+  const shuffle = (arr) => arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  const todayString = () => new Date().toLocaleString(undefined, { weekday:"short", month:"short", day:"numeric" });
+
+  // --- Header tag ---
+  $("todayTag").textContent = todayString();
+
+  // --- Fill quick select ---
+  const feelingSelect = $("feelingSelect");
+  emotions.forEach(e => {
+    const opt = document.createElement("option");
+    opt.value = e.name; opt.textContent = e.name;
+    feelingSelect.appendChild(opt);
+  });
+
+  // --- Intensity slider ---
+  const intensity = $("intensity");
+  const intensityLabel = $("intensityLabel");
+  const updateIntensity = () => intensityLabel.textContent = `Intensity: ${intensity.value} / 10`;
+  intensity.addEventListener("input", updateIntensity);
+  updateIntensity();
+
+  // --- Flip cards ---
+  const cardGrid = $("cardGrid");
+
+  function renderCards(list){
+    cardGrid.innerHTML = "";
+    list.forEach((e) => {
+      const wrap = document.createElement("div");
+      wrap.className = "flip";
+      wrap.innerHTML = `
+        <div class="flip-inner">
+          <div class="face front">
+            <h3 class="emotion">${e.name}</h3>
+            <p class="hint">${e.def}</p>
+            <div class="mini">
+              <span class="tag">Tap to flip</span>
+              <span class="tag">Body + Ideas</span>
+            </div>
+          </div>
+          <div class="face back">
+            <p class="k">Body clues</p>
+            <ul class="list">${e.body.map(x=>`<li>${x}</li>`).join("")}</ul>
+            <div class="divider"></div>
+            <p class="k">Helpful ideas</p>
+            <ul class="list">${e.cope.map(x=>`<li>${x}</li>`).join("")}</ul>
+          </div>
+        </div>
+      `;
+      wrap.addEventListener("click", () => wrap.classList.toggle("flipped"));
+      cardGrid.appendChild(wrap);
+    });
+  }
+
+  let currentCards = emotions.slice(0);
+  renderCards(currentCards);
+
+  $("shuffleBtn").addEventListener("click", () => {
+    currentCards = shuffle(currentCards);
+    renderCards(currentCards);
+  });
+
+  $("flipAllBtn").addEventListener("click", () => {
+    document.querySelectorAll(".flip").forEach(el => el.classList.add("flipped"));
+  });
+
+  $("resetBtn").addEventListener("click", () => {
+    currentCards = emotions.slice(0);
+    renderCards(currentCards);
+    document.querySelectorAll(".flip").forEach(el => el.classList.remove("flipped"));
+  });
+
+  // --- Scenario practice ---
+  let quizScore = 0;
+
+  function renderQuiz(){
+    const quiz = $("quiz");
+    quiz.innerHTML = "";
+    const picked = shuffle(scenarios).slice(0, 4);
+    picked.forEach((q, idx) => {
+      const box = document.createElement("div");
+      box.className = "q";
+      box.innerHTML = `
+        <h3>Scenario ${idx+1}</h3>
+        <p>${q.text}</p>
+        <div class="choices"></div>
+        <div class="note" style="display:none; margin-top:10px;"></div>
+      `;
+      const choices = box.querySelector(".choices");
+      const feedback = box.querySelector(".note");
+      shuffle(q.choices).forEach((c) => {
+        const btn = document.createElement("div");
+        btn.className = "choice";
+        btn.textContent = c;
+        btn.addEventListener("click", () => {
+          // lock after first correct/wrong
+          if (choices.dataset.locked === "1") return;
+          if (c === q.answer){
+            btn.classList.add("correct");
+            feedback.style.display = "block";
+            feedback.textContent = `Nice. One reason: the scenario suggests ${q.answer.toLowerCase()} feelings.`;
+            quizScore += 1;
+            choices.dataset.locked = "1";
+          } else {
+            btn.classList.add("wrong");
+            feedback.style.display = "block";
+            feedback.textContent = `Good try. Another fit is “${q.answer}”. (Feelings can overlap!)`;
+            choices.dataset.locked = "1";
+          }
+          $("quizScore").textContent = `Score: ${quizScore}`;
+        });
+        choices.appendChild(btn);
+      });
+      quiz.appendChild(box);
+    });
+  }
+  renderQuiz();
+
+  $("newQuiz").addEventListener("click", () => {
+    renderQuiz();
+  });
+
+  // --- Check-in save (localStorage) ---
+  const HISTORY_KEY = "emotionlab_checkins_v1";
+
+  function getHistory(){
+    try{ return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); }
+    catch{ return []; }
+  }
+  function setHistory(arr){
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(arr));
+  }
+
+  $("saveCheckin").addEventListener("click", () => {
+    const entry = {
+      t: new Date().toISOString(),
+      feeling: feelingSelect.value,
+      intensity: intensity.value,
+      body: $("bodyInput").value.trim(),
+      need: $("needInput").value.trim()
+    };
+    const h = getHistory();
+    h.unshift(entry);
+    setHistory(h.slice(0, 30)); // keep last 30
+    $("bodyInput").value = "";
+    $("needInput").value = "";
+    showHistory(true);
+  });
+
+  function showHistory(toggle){
+    const box = $("history");
+    if (toggle) box.style.display = "block";
+    const h = getHistory();
+    if (!h.length){
+      box.textContent = "No saved check-ins yet.";
+      return;
+    }
+    const lines = h.slice(0, 10).map(e => {
+      const dt = new Date(e.t).toLocaleString();
+      const b = e.body ? ` • body: ${e.body}` : "";
+      const n = e.need ? ` • need: ${e.need}` : "";
+      return `${dt}: ${e.feeling} (${e.intensity}/10)${b}${n}`;
+    });
+    box.textContent = lines.join("\n");
+  }
+
+  $("viewHistory").addEventListener("click", () => {
+    const box = $("history");
+    const isHidden = box.style.display === "none";
+    box.style.display = isHidden ? "block" : "none";
+    if (isHidden) showHistory(false);
+  });
+
+  $("clearHistory").addEventListener("click", () => {
+    localStorage.removeItem(HISTORY_KEY);
+    $("history").style.display = "block";
+    $("history").textContent = "Cleared.";
+  });
+
+  // --- Journal save (localStorage) ---
+  const JOURNAL_KEY = "emotionlab_journal_v1";
+
+  $("saveJournal").addEventListener("click", () => {
+    localStorage.setItem(JOURNAL_KEY, $("journal").value);
+    $("journalStatus").textContent = "Saved ✔ (on this device)";
+  });
+
+  $("loadJournal").addEventListener("click", () => {
+    $("journal").value = localStorage.getItem(JOURNAL_KEY) || "";
+    $("journalStatus").textContent = "Loaded saved note.";
+  });
+
+  $("clearJournal").addEventListener("click", () => {
+    $("journal").value = "";
+    $("journalStatus").textContent = "Cleared (not deleted from saved unless you save again).";
+  });
+
+  // --- Matching game ---
+  const matchPairs = [
+    ["Angry","tight jaw"],
+    ["Anxious","butterflies"],
+    ["Sad","heavy chest"],
+    ["Embarrassed","hot cheeks"],
+    ["Overwhelmed","head pressure"]
+  ];
+
+  let selEmotion = null;
+  let selBody = null;
+  let matchCount = 0;
+
+  function renderMatching(){
+    matchCount = 0;
+    selEmotion = null;
+    selBody = null;
+    $("matchMsg").textContent = "Make 5 matches.";
+    const emWrap = $("emTiles");
+    const bodyWrap = $("bodyTiles");
+    emWrap.innerHTML = "";
+    bodyWrap.innerHTML = "";
+
+    const ems = shuffle(matchPairs.map(p=>p[0]));
+    const bodies = shuffle(matchPairs.map(p=>p[1]));
+
+    ems.forEach(name => {
+      const t = document.createElement("div");
+      t.className = "tile";
+      t.textContent = name;
+      t.dataset.type = "emotion";
+      t.addEventListener("click", () => onSelect(t));
+      emWrap.appendChild(t);
+    });
+
+    bodies.forEach(clue => {
+      const t = document.createElement("div");
+      t.className = "tile";
+      t.textContent = clue;
+      t.dataset.type = "body";
+      t.addEventListener("click", () => onSelect(t));
+      bodyWrap.appendChild(t);
+    });
+  }
+
+  function clearSelections(){
+    document.querySelectorAll(".tile.sel").forEach(x=>x.classList.remove("sel"));
+    selEmotion = null; selBody = null;
+  }
+
+  function onSelect(tile){
+    if (tile.classList.contains("good")) return; // already matched
+    tile.classList.toggle("sel");
+
+    // ensure only one selected of each type
+    if (tile.dataset.type === "emotion"){
+      document.querySelectorAll('#emTiles .tile.sel').forEach(x => { if (x!==tile) x.classList.remove("sel"); });
+      selEmotion = tile.classList.contains("sel") ? tile.textContent : null;
+    } else {
+      document.querySelectorAll('#bodyTiles .tile.sel').forEach(x => { if (x!==tile) x.classList.remove("sel"); });
+      selBody = tile.classList.contains("sel") ? tile.textContent : null;
+    }
+
+    if (selEmotion && selBody){
+      const correct = matchPairs.some(p => p[0]===selEmotion && p[1]===selBody);
+      const emTile = [...document.querySelectorAll("#emTiles .tile")].find(x=>x.textContent===selEmotion);
+      const bodyTile = [...document.querySelectorAll("#bodyTiles .tile")].find(x=>x.textContent===selBody);
+
+      if (correct){
+        emTile.classList.remove("sel");
+        bodyTile.classList.remove("sel");
+        emTile.classList.add("good");
+        bodyTile.classList.add("good");
+        matchCount += 1;
+        $("matchMsg").textContent = `Nice! ${matchCount} / 5 matched.`;
+        if (matchCount === 5){
+          $("matchMsg").textContent = "All matched! 🎉 Tap “New Round” to play again.";
+        }
+      } else {
+        emTile.classList.add("bad");
+        bodyTile.classList.add("bad");
+        $("matchMsg").textContent = "Not quite — try a different pair.";
+        setTimeout(() => {
+          emTile.classList.remove("bad","sel");
+          bodyTile.classList.remove("bad","sel");
+        }, 650);
+      }
+      selEmotion = null; selBody = null;
+    }
+  }
+
+  $("newMatch").addEventListener("click", renderMatching);
+  renderMatching();
+</script>
+</body>
+</html>
